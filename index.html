@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Cooking Website</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="nav-container">
+                <h1 class="logo">The Cooking Corner</h1>
+                <ul class="nav-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#recipes">Recipes</a></li>
+                </ul>
+                <div class="search-bar">
+                    <input type="text" id="search-input" placeholder="Search recipes...">
+                    <button id="search-btn">Search</button>
+                </div>
+                <button id="login-btn">Login</button>
+            </div>
+        </nav>
+    </header>
+
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h2>Welcome to Cooking Corner</h2>
+            <p>Discover delicious recipes from around the world. Explore categories and find your next favorite dish.</p>
+        </div>
+    </section>
+
+    <section id="categories" class="categories">
+        <h2>Recipe Categories</h2>
+        <div class="category-grid">
+            <div class="category-card" data-category="breakfast">
+                <img src="download (25).jpg">
+                <h3>Breakfast</h3>
+                <p>Delicious and nutritious breakfast recipes to start your day.</p>
+                <div class="recipe-subgrid"></div>
+            </div>
+            <div class="category-card" data-category="lunch">
+                <img src="download.jpg">
+                <h3>Lunch</h3>
+                <p>Enjoy hearty lunch options for midday meals.</p>
+                <div class="recipe-subgrid"></div>
+            </div>
+            <div class="category-card" data-category="dinner">
+                <img src="download (25).jpg">
+                <h3>Dinner</h3>
+                <p>Satisfying dinner recipes for evening dining.</p>
+                <div class="recipe-subgrid"></div>
+            </div>
+            <div class="category-card" data-category="desserts">
+                <img src="images.jpg">
+                <h3>Desserts</h3>
+                <p>Sweet treats and indulgent desserts.</p>
+                <div class="recipe-subgrid"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="foreign-foods" class="foreign-foods">
+        <h2>Foreign Food Delights</h2>
+        <div class="foreign-food-grid">
+            <div class="foreign-food-card" data-cuisine="japanese">
+                <img src="download (2).jpg">
+                <h3>Japanese </h3>
+                <p>Elegant and flavorful cuisine featuring fresh ingredients.</p>
+                <div class="foreign-subgrid"></div>
+            </div>
+            <div class="foreign-food-card" data-cuisine="spanish">
+                <img src="download (3).jpg">
+                <h3>Spanish </h3>
+                <p>Authentic Meditearranean cuisine known for its warmth, color and taste.</p>
+                <div class="foreign-subgrid"></div>
+            </div>
+            <div class="foreign-food-card" data-cuisine="korean">
+                <img src="download (4).jpg">
+                <h3>Korean</h3>
+                <p>Spicy and aromatic dishes with rich flavors and spices.</p>
+                <div class="foreign-subgrid"></div>
+            </div>
+            <div class="foreign-food-card" data-cuisine="chinese">
+                <img src="download (5).jpg">
+                <h3>Chinese</h3>
+                <p>Savory and aromatic dishes combining sweet,spicy and tangy flavors.</p>
+                <div class="foreign-subgrid"></div>
+            </div>
+            <div class="foreign-food-card" data-cuisine="italian">
+                <img src="images (4).jpg">
+                <h3>Italian</h3>
+                <p>Rich pasta dishes and pizzas with fresh tomatoes and herbs.</p>
+                <div class="foreign-subgrid"></div>
+            </div>
+            <div class="foreign-food-card" data-cuisine="indian">
+                <img src="download.jpg">
+                <h3>Indian</h3>
+                <p>Spicy curries and tandoori dishes bursting with aromatic spices.</p>
+                <div class="foreign-subgrid"></div>
+            </div>
+            <div class="foreign-food-card" data-cuisine="thai">
+                <img src="download (73).jpg">
+                <h3>Thai</h3>
+                <p>Balanced sweet, sour, salty, and spicy flavors in every bite.</p>
+                <div class="foreign-subgrid"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="recipes" class="recipes">
+        <h2>Recipes</h2>
+        <div class="recipe-grid" id="recipe-grid">
+        </div>
+
+
+
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2023 Culinary Delights. All rights reserved.</p>
+    </footer>
+
+    <!-- Full Screen Modal -->
+    <div id="recipe-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2 id="modal-title"></h2>
+            <div id="modal-recipe-content"></div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+
+    <script>
+    // Fallback search logic: searches both `recipes` and `foreignFoods` globals and renders results into #recipe-grid
+    (function() {
+        function collectResults(query) {
+            const q = (query || '').toLowerCase().trim();
+            const results = [];
+            if (!q) return results;
+
+            // Search foreignFoods
+            if (window.foreignFoods) {
+                Object.keys(window.foreignFoods).forEach(cuisine => {
+                    // if query matches the cuisine name, include all items
+                    if (cuisine.includes(q) || q.includes(cuisine)) {
+                        window.foreignFoods[cuisine].forEach(i => results.push(i));
+                    }
+                    window.foreignFoods[cuisine].forEach(i => {
+                        const title = (i.title || '').toLowerCase();
+                        const desc = (i.desc || '').toLowerCase();
+                        if ((title.includes(q) || desc.includes(q)) && !results.includes(i)) results.push(i);
+                    });
+                });
+            }
+
+            // Search recipes (categories)
+            if (window.recipes) {
+                Object.keys(window.recipes).forEach(cat => {
+                    // include whole category if user typed category name
+                    if (cat.includes(q) || q.includes(cat)) {
+                        window.recipes[cat].forEach(r => results.push(r));
+                    }
+                    window.recipes[cat].forEach(r => {
+                        const title = (r.title || '').toLowerCase();
+                        const desc = (r.desc || '').toLowerCase();
+                        if ((title.includes(q) || desc.includes(q)) && !results.includes(r)) results.push(r);
+                    });
+                });
+            }
+
+            return results;
+        }
+
+        function renderResults(results, query) {
+            const grid = document.getElementById('recipe-grid');
+            grid.innerHTML = '';
+            if (!query) {
+                const p = document.createElement('p');
+                p.textContent = 'Type something and press Search or Enter.';
+                grid.appendChild(p);
+                return;
+            }
+            if (!results.length) {
+                const p = document.createElement('p');
+                p.textContent = 'No recipes found.';
+                grid.appendChild(p);
+                return;
+            }
+
+            results.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'recipe-card';
+
+                const img = document.createElement('img');
+                img.src = item.img || '';
+                img.alt = item.title || 'Recipe';
+                img.style.cursor = 'pointer';
+                img.addEventListener('click', function() {
+                    if (typeof openRecipeModal === 'function') {
+                        // openRecipeModal in some setups expects a JSON string
+                        try { openRecipeModal(JSON.stringify(item)); } catch { openRecipeModal(item); }
+                    }
+                });
+
+                const h3 = document.createElement('h3');
+                h3.textContent = item.title || '';
+
+                const p = document.createElement('p');
+                p.textContent = item.desc || '';
+
+                const btn = document.createElement('button');
+                btn.className = 'view-recipe-btn';
+                btn.textContent = 'View Recipe';
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if (typeof toggleRecipeDetails === 'function') {
+                        try { toggleRecipeDetails(card, JSON.stringify(item)); } catch { toggleRecipeDetails(card, item); }
+                    } else if (typeof openRecipeModal === 'function') {
+                        try { openRecipeModal(JSON.stringify(item)); } catch { openRecipeModal(item); }
+                    } else {
+                        // Inline fallback: show details below card
+                        let details = card.querySelector('.recipe-details');
+                        if (details) {
+                            details.style.display = details.style.display === 'none' ? '' : 'none';
+                        } else {
+                            details = document.createElement('div');
+                            details.className = 'recipe-details';
+                            details.innerHTML = `
+                                <h4>${item.title || ''}</h4>
+                                <p>${item.desc || ''}</p>
+                                <h5>Ingredients:</h5>
+                                <ul>${(item.ingredients || []).map(i => `<li>${i}</li>`).join('')}</ul>
+                                <h5>Instructions:</h5>
+                                <ol>${(item.instructions || []).map(s => `<li>${s}</li>`).join('')}</ol>
+                            `;
+                            card.appendChild(details);
+                        }
+                    }
+                });
+
+                card.appendChild(img);
+                card.appendChild(h3);
+                card.appendChild(p);
+                card.appendChild(btn);
+                grid.appendChild(card);
+            });
+        }
+
+        function doSearch() {
+            const query = document.getElementById('search-input').value || '';
+            const results = collectResults(query);
+            renderResults(results, query);
+        }
+
+        // Wire search button and Enter key
+        const searchBtn = document.getElementById('search-btn');
+        const searchInput = document.getElementById('search-input');
+        if (searchBtn) searchBtn.addEventListener('click', doSearch);
+        if (searchInput) searchInput.addEventListener('keyup', function(e) { if (e.key === 'Enter') doSearch(); });
+    })();
+    </script>
+
+</body>
+</html>
